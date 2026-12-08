@@ -45,3 +45,15 @@ export async function addNotice(payload) {
 export async function updateNotice(payload) {
   return await ApplicationApi.put(NOTICE_SERVICE_BASE_URL + "update", payload);
 }
+
+export async function convertNoticeToJob(noticeId, payload) {
+  return await ApplicationApi.post(
+    NOTICE_SERVICE_BASE_URL + "convert/" + noticeId,
+    payload,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
+}

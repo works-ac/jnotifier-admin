@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import useAppCss from "../useAppCss";
 import Markdown from "react-markdown";
 import { Box, Chip, CircularProgress, IconButton, Paper } from "@mui/material";
@@ -7,8 +7,10 @@ import {
   Delete,
   DeleteForever,
   Edit,
+  Lock,
   Pause,
   PlayCircle,
+  Transform,
   Visibility,
 } from "@mui/icons-material";
 import AppTooltip from "../../components/core/AppTooltip";
@@ -20,13 +22,16 @@ import {
   markNoticeAsArchived,
 } from "../../services/NoticeService";
 import useViews from "../core/useViews";
+import useEditWindowConfig from "../core/useEditWindowConfig";
 
 function useMRTJobAlertColDefsFactory() {
   const { GlobalChipCss } = useAppCss();
+  const { editWindowDays, isEditLocked } = useEditWindowConfig();
   const [showDialog, setShowDialog] = useState(false);
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
+  const [showConvertDialog, setShowConvertDialog] = useState(false);
   const [row, setRow] = useState(null);
   const [dialogContent, setDialogContent] = useState(null);
   const [loading, setLoading] = useState({
@@ -41,9 +46,18 @@ function useMRTJobAlertColDefsFactory() {
     setShowViewDialog(true);
   }, []);
 
-  const handleEditBtn = useCallback(function (rowDetails) {
+  const handleEditBtn = useCallback(
+    function (rowDetails) {
+      if (!rowDetails || isEditLocked(rowDetails?.createdAt)) return;
+      setRow(rowDetails);
+      setShowEditDialog(true);
+    },
+    [isEditLocked],
+  );
+
+  const handleConvertBtn = useCallback(function (rowDetails) {
     setRow(rowDetails);
-    setShowEditDialog(true);
+    setShowConvertDialog(true);
   }, []);
 
   const handleMarkAsArchivedBtn = useCallback(function (rowDetails) {
@@ -275,6 +289,7 @@ function useMRTJobAlertColDefsFactory() {
           const rowData = row?.original ?? {};
           const isActive = rowData?.isActive ?? false;
           const isDeleted = rowData?.isDeleted ?? false;
+          const isLocked = isEditLocked(rowData?.createdAt);
 
           return (
             <Paper
@@ -291,12 +306,36 @@ function useMRTJobAlertColDefsFactory() {
               elevation={1}
             >
               {!isDeleted && (
-                <AppTooltip title="Edit">
+                <AppTooltip
+                  title={
+                    isLocked
+                      ? `Content locked. Notices can only be edited within ${editWindowDays} days of creation.`
+                      : "Edit"
+                  }
+                >
+                  <span>
+                    <IconButton
+                      color="warning"
+                      onClick={() => handleEditBtn(rowData)}
+                      disabled={isLocked}
+                    >
+                      {isLocked ? (
+                        <Lock fontSize="small" />
+                      ) : (
+                        <Edit fontSize="small" />
+                      )}
+                    </IconButton>
+                  </span>
+                </AppTooltip>
+              )}
+
+              {!isDeleted && (
+                <AppTooltip title="Convert notice to job">
                   <IconButton
-                    color="warning"
-                    onClick={() => handleEditBtn(rowData)}
+                    color="secondary"
+                    onClick={() => handleConvertBtn(rowData)}
                   >
-                    <Edit fontSize="small" />
+                    <Transform fontSize="small" />
                   </IconButton>
                 </AppTooltip>
               )}
@@ -353,7 +392,18 @@ function useMRTJobAlertColDefsFactory() {
         size: 30,
       },
     ],
-    [row, showDialog, handleViewBtn, showDeleteDialog, handleEditBtn],
+    [
+      handleViewBtn,
+      handleEditBtn,
+      handleConvertBtn,
+      GlobalChipCss,
+      isViewNoticeModalLoading,
+      editWindowDays,
+      isEditLocked,
+      handleMarkAsArchivedBtn,
+      handleMarkAsActiveBtn,
+      handleDeleteNoticeBtn,
+    ],
   );
 
   return {
@@ -362,6 +412,7 @@ function useMRTJobAlertColDefsFactory() {
     showDialog,
     showViewDialog,
     showEditDialog,
+    showConvertDialog,
     loading,
     row,
     showDeleteDialog,
@@ -371,6 +422,7 @@ function useMRTJobAlertColDefsFactory() {
     setShowViewDialog,
     setShowDeleteDialog,
     setShowEditDialog,
+    setShowConvertDialog,
     deleteJobAlert,
   };
 }

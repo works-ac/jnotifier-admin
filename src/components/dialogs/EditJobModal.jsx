@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import {
+  Alert,
   Box,
   Button,
   CircularProgress,
@@ -18,6 +19,7 @@ import {
   Drafts,
   Edit,
   InsertLink,
+  Lock,
   Numbers,
   OpenInNew,
   Title,
@@ -35,6 +37,7 @@ import WhatsAppLinkGeneratorModal from "./WhatsAppLinkGeneratorModal";
 import FlexBox from "../styled/FlexBox";
 import MarkdownEditorModal from "./MarkdownEditorModal";
 import useAppMdEditor from "../../hooks/core/useAppMdEditor";
+import useEditWindowConfig from "../../hooks/core/useEditWindowConfig";
 import AppDialogTitle from "../core/AppDialogTitle";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
@@ -76,6 +79,10 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
   const { RequiredFieldCss } = useAppCss();
   const { isDisabled } = useSelector((state) => state.file);
   const dispatch = useDispatch();
+  const { editWindowDays, isEditLocked } = useEditWindowConfig();
+  const isLocked = isEditLocked(
+    applicationDetails?.createdOn ?? applicationDetails?.createdAt,
+  );
 
   useEffect(() => {
     if (open && applicationDetails) {
@@ -113,7 +120,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
       setForm(payload);
       dispatch(saveJob(payload));
     }
-  }, [open, applicationDetails, setForm]);
+  }, [open, applicationDetails, setForm, dispatch]);
 
   const handleClose = () => {
     if (isSubmitting) return;
@@ -143,6 +150,16 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
 
         {/* ── Form body ── */}
         <DialogContent sx={{ py: 3 }}>
+          {isLocked && (
+            <Alert
+              severity="warning"
+              icon={<Lock fontSize="small" />}
+              sx={{ mb: 2 }}
+            >
+              {`Content is locked. Jobs can only be edited within ${editWindowDays} days of creation.`}
+            </Alert>
+          )}
+
           <AppAlert
             alert={alert}
             handleAlertOnClose={handleAlertOnClose}
@@ -160,7 +177,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
               onChange={handleChange}
               fullWidth
               required
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLocked}
               placeholder="e.g. Software Engineer - Government of India"
               sx={{ fontWeight: 700, ...RequiredFieldCss }}
               slotProps={{
@@ -186,7 +203,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                     handleDateChange("applicationStartDate", val)
                   }
                   format="YYYY-MM-DD"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLocked}
                   slotProps={{
                     textField: {
                       fullWidth: true,
@@ -206,7 +223,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                     handleDateChange("applicationEndDate", val)
                   }
                   format="YYYY-MM-DD"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLocked}
                   minDate={form.applicationStartDate ?? undefined}
                   slotProps={{
                     textField: {
@@ -226,7 +243,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                   value={form.advNo}
                   onChange={handleChange}
                   fullWidth
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLocked}
                   placeholder="e.g. ADV/2024/001"
                   slotProps={{
                     input: {
@@ -260,7 +277,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                   fullWidth
                   type="url"
                   required
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLocked}
                   placeholder="https://example.gov.in/apply"
                   slotProps={{
                     input: {
@@ -272,12 +289,18 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                       endAdornment: (
                         <InputAdornment
                           position="end"
-                          sx={{ "&:hover": { cursor: "pointer" } }}
+                          sx={{
+                            "&:hover": {
+                              cursor: isLocked ? "not-allowed" : "pointer",
+                            },
+                          }}
                         >
                           <AppTooltip title="Click here to open whatsapp link generator">
                             <OpenInNew
                               fontSize="small"
-                              onClick={handleWhatsAppLinkDialog}
+                              onClick={
+                                isLocked ? undefined : handleWhatsAppLinkDialog
+                              }
                             />
                           </AppTooltip>
                         </InputAdornment>
@@ -299,7 +322,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                   fullWidth
                   multiline
                   minRows={3}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isLocked}
                   placeholder="Brief description of the job posting (supports Markdown)"
                   slotProps={{
                     input: {
@@ -325,6 +348,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                 size="small"
                 startIcon={<OpenInNew fontSize="small" />}
                 onClick={handleMdEditorDialog}
+                disabled={isSubmitting || isLocked}
               >
                 Open Editor
               </Button>
@@ -353,95 +377,97 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                 tags={form.tags}
                 onAddTag={handleAddTag}
                 onRemoveTag={handleRemoveTag}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isLocked}
               />
             </Box>
 
             {/* ── Row 5: Markdown file | PDF file (2 equal cols) ── */}
-            <Box
-              sx={{
-                display: "flex",
-                gap: 2,
-                flexWrap: "wrap",
-                alignItems: "stretch",
-              }}
-            >
-              {/* Markdown upload */}
+            {!isLocked && (
               <Box
                 sx={{
-                  flex: 1,
-                  minWidth: 220,
                   display: "flex",
-                  flexDirection: "column",
-                  gap: 1,
+                  gap: 2,
+                  flexWrap: "wrap",
+                  alignItems: "stretch",
                 }}
               >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ fontWeight: 600 }}
+                {/* Markdown upload */}
+                <Box
+                  sx={{
+                    flex: 1,
+                    minWidth: 220,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 1,
+                  }}
                 >
-                  Job Detail File{" "}
                   <Typography
-                    component="span"
-                    variant="caption"
-                    color="text.disabled"
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600 }}
                   >
-                    (.md — max 5 MB)
+                    Job Detail File{" "}
+                    <Typography
+                      component="span"
+                      variant="caption"
+                      color="text.disabled"
+                    >
+                      (.md — max 5 MB)
+                    </Typography>
                   </Typography>
-                </Typography>
 
-                <FileUpload
-                  accept=".md,text/markdown"
-                  maxSizeMB={5}
-                  label="Drop Markdown file or click to browse"
-                  onFileChange={(f) => setFile(f)}
-                  disabled={isSubmitting}
-                  validateFile={(f) =>
-                    f.name.endsWith(".md") || f.type === "text/markdown"
-                  }
-                  validateErrorMessage="Only .md (Markdown) files are accepted."
-                />
-              </Box>
+                  <FileUpload
+                    accept=".md,text/markdown"
+                    maxSizeMB={5}
+                    label="Drop Markdown file or click to browse"
+                    onFileChange={(f) => setFile(f)}
+                    disabled={isSubmitting}
+                    validateFile={(f) =>
+                      f.name.endsWith(".md") || f.type === "text/markdown"
+                    }
+                    validateErrorMessage="Only .md (Markdown) files are accepted."
+                  />
+                </Box>
 
-              {/* PDF upload */}
-              <Box
-                sx={{
-                  flex: 1,
-                  minWidth: 220,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 1,
-                }}
-              >
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  sx={{ fontWeight: 600 }}
+                {/* PDF upload */}
+                <Box
+                  sx={{
+                    flex: 1,
+                    minWidth: 220,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 1,
+                  }}
                 >
-                  Advertisement PDF{" "}
                   <Typography
-                    component="span"
-                    variant="caption"
-                    color="text.disabled"
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ fontWeight: 600 }}
                   >
-                    (.pdf — max 50 MB)
+                    Advertisement PDF{" "}
+                    <Typography
+                      component="span"
+                      variant="caption"
+                      color="text.disabled"
+                    >
+                      (.pdf — max 50 MB)
+                    </Typography>
                   </Typography>
-                </Typography>
 
-                <FileUpload
-                  accept=".pdf,application/pdf"
-                  maxSizeMB={50}
-                  label="Drop PDF file or click to browse"
-                  onFileChange={(f) => setAdvFile(f)}
-                  disabled={isSubmitting}
-                  validateFile={(f) =>
-                    f.type === "application/pdf" || f.name.endsWith(".pdf")
-                  }
-                  validateErrorMessage="Only PDF files are accepted."
-                />
+                  <FileUpload
+                    accept=".pdf,application/pdf"
+                    maxSizeMB={50}
+                    label="Drop PDF file or click to browse"
+                    onFileChange={(f) => setAdvFile(f)}
+                    disabled={isSubmitting}
+                    validateFile={(f) =>
+                      f.type === "application/pdf" || f.name.endsWith(".pdf")
+                    }
+                    validateErrorMessage="Only PDF files are accepted."
+                  />
+                </Box>
               </Box>
-            </Box>
+            )}
           </Box>
 
           <Box component="div" sx={{ my: 1 }}>
@@ -471,7 +497,7 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
             color="warning"
             startIcon={<Drafts fontSize="small" />}
             onClick={handleSaveAsDraft}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isLocked}
           >
             Save as Draft
           </Button>
@@ -486,9 +512,16 @@ function EditJobModal({ open, onClose, onSuccess, applicationDetails }) {
                 <Edit fontSize="small" />
               )
             }
-            onClick={() => handleEditJob(applicationDetails?.applicationId)}
+            onClick={() => {
+              if (!isLocked) {
+                handleEditJob(applicationDetails?.applicationId);
+              }
+            }}
             disabled={
-              isSubmitting || isDisabled || form.shortDescription.length > 700
+              isSubmitting ||
+              isLocked ||
+              isDisabled ||
+              form.shortDescription.length > 700
             }
           >
             {isSubmitting ? "Editing…" : "Edit Job"}

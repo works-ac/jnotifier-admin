@@ -1,17 +1,20 @@
-import React, { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { getPageViews } from "../../services/ViewsService";
 
 function useViews(relativeUrl) {
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [viewsDetails, setViewsDetails] = useState(null);
+  const isLoadingRef = useRef(false);
+  const isRefreshingRef = useRef(false);
   const visitedPage =
     import.meta.env.VITE_PRODUCTION_ADMIN_PANEL_URL + relativeUrl;
 
   const handleGetPageViews = useCallback(
     async function (noticeId) {
-      if (!noticeId || !relativeUrl || isLoading) return;
+      if (!noticeId || !relativeUrl || isLoadingRef.current) return;
 
+      isLoadingRef.current = true;
       setIsLoading(true);
       try {
         const response = await getPageViews(`${visitedPage}/${noticeId}`);
@@ -19,18 +22,20 @@ function useViews(relativeUrl) {
 
         setViewsDetails(data);
       } catch {
-        setviewsDetails(null);
+        setViewsDetails(null);
       } finally {
+        isLoadingRef.current = false;
         setIsLoading(false);
       }
     },
-    [isLoading, relativeUrl],
+    [relativeUrl, visitedPage],
   );
 
   const handleRefreshPageViews = useCallback(
     async function (noticeId) {
-      if (!noticeId || !relativeUrl || isRefreshing) return;
+      if (!noticeId || !relativeUrl || isRefreshingRef.current) return;
 
+      isRefreshingRef.current = true;
       setIsRefreshing(true);
       try {
         const response = await getPageViews(`${visitedPage}/${noticeId}`);
@@ -40,10 +45,11 @@ function useViews(relativeUrl) {
       } catch {
         setViewsDetails(null);
       } finally {
+        isRefreshingRef.current = false;
         setIsRefreshing(false);
       }
     },
-    [isRefreshing, relativeUrl],
+    [relativeUrl, visitedPage],
   );
 
   return {

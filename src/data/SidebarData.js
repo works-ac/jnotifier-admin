@@ -7,6 +7,7 @@ import MovieIcon from "@mui/icons-material/Movie";
 import {
   Dashboard,
   HelpCenter,
+  LaptopMac,
   People,
   Settings,
   Storage,
@@ -56,6 +57,12 @@ export const SidebarNavData = [
         label: "Job Alerts",
         icon: AddAlertIcon,
         href: "/jobs/notices",
+      },
+      {
+        id: "freelance-jobs",
+        label: "Freelance Jobs",
+        icon: LaptopMac,
+        href: "/jobs/freelance",
       },
     ],
   },

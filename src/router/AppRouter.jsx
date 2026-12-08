@@ -9,6 +9,7 @@ import AccountsPage from "../pages/AccountsPage";
 import RecoverAccountPage from "../pages/RecoverAccountPage";
 import ListedJobs from "../pages/ListedJobs";
 import NoticeListingPage from "../pages/NoticeListingPage";
+import FreelanceJobsPage from "../pages/FreelanceJobsPage";
 import MediaPage from "../pages/MediaPage";
 import DashboardPage from "../pages/DashboardPage";
 import CheckPermissionStatus from "../components/core/CheckPermissionStatus";
@@ -71,6 +72,16 @@ const AppRoutes = createBrowserRouter([
           <CheckAuthStatus>
             <CheckPermissionStatus allowedRoles={["ROLE_ADMIN"]}>
               <NoticeListingPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
+        path: "jobs/freelance",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus allowedRoles={["ROLE_ADMIN"]}>
+              <FreelanceJobsPage />
             </CheckPermissionStatus>
           </CheckAuthStatus>
         ),

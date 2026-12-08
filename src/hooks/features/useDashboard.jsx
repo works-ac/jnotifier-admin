@@ -21,6 +21,9 @@ function useDashboard() {
     totalMedias: 0,
     archivedJobs: 0,
     archivedNotices: 0,
+    totalFreelanceJobs: 0,
+    activeFreelanceJobs: 0,
+    archivedFreelanceJobs: 0,
   });
   const { alert, handleAlertOnClose, reset, showErrorMsg } = useAppAlert();
 
@@ -69,6 +72,9 @@ function useDashboard() {
         totalMedias: data?.totalMedias ?? 0,
         archivedJobs: data?.archivedJobs ?? 0,
         archivedNotices: data?.archivedNotices ?? 0,
+        totalFreelanceJobs: data?.totalFreelanceJobs ?? 0,
+        activeFreelanceJobs: data?.activeFreelanceJobs ?? 0,
+        archivedFreelanceJobs: data?.archivedFreelanceJobs ?? 0,
       });
     } catch (error) {
       showErrorMsg(error);
