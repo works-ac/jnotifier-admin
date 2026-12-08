@@ -1,60 +1,37 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { getCaptcha } from "../services/SignupService";
-import { useDispatch } from "react-redux";
-import { setCaptcha } from "../redux/slices/CaptchaSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { setCaptcha, setCaptchaLoading } from "../redux/slices/CaptchaSlice";
 import { getErrorMsg, getToastNotification } from "../helpers";
 import { toast } from "react-toastify";
 
-function useCaptcha() {
-  const [captchaUri, setCaptchaUri] = useState();
-  const [captchaId, setCaptchaId] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
+function useCaptcha({ autoLoad = true } = {}) {
   const dispatch = useDispatch();
+  const isLoading = useSelector((state) => state.captcha.isLoading);
   const appToastOptions = useMemo(() => getToastNotification(), []);
 
-  const loadCaptcha = useCallback(async function () {
+  const reloadCaptcha = useCallback(async () => {
+    dispatch(setCaptchaLoading(true));
+
     try {
       const response = await getCaptcha();
-      const uri = response.data?.data?.captchaImage;
+      const captchaImage = response.data?.data?.captchaImage ?? null;
+      const captchaId = response.data?.data?.captchaId ?? null;
 
-      setCaptchaUri(uri);
-      setCaptchaId(response.data?.data?.captchaId);
+      dispatch(setCaptcha({ captchaId, captchaImage }));
     } catch (error) {
       const message = getErrorMsg(error);
       toast.error(message, appToastOptions);
     } finally {
-      setIsLoading(false);
+      dispatch(setCaptchaLoading(false));
     }
-  }, []);
-
-  const reloadCaptcha = useCallback(
-    async function () {
-      setIsLoading(true);
-
-      try {
-        const response = await getCaptcha();
-        const uri = response.data?.data?.captchaImage;
-
-        setCaptchaUri(uri);
-        setCaptchaId(response.data?.data?.captchaId);
-      } catch (error) {
-        const message = getErrorMsg(error);
-        toast.error(message, appToastOptions);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [isLoading],
-  );
+  }, [appToastOptions, dispatch]);
 
   useEffect(() => {
-    setIsLoading(true);
-    loadCaptcha();
-  }, []);
-
-  useEffect(() => {
-    dispatch(setCaptcha({ captchaId, captchaImage: captchaUri }));
-  }, [captchaId, captchaUri]);
+    if (autoLoad) {
+      reloadCaptcha();
+    }
+  }, [autoLoad, reloadCaptcha]);
 
   return {
     isLoading,

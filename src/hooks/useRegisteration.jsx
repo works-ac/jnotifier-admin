@@ -21,7 +21,7 @@ function useRegisteration(onSuccess) {
   const [showOTPComponent, setShowOTPComponent] = useState(false);
   const [isProceedToUserVerification, setIsProceedToUserVerification] =
     useState(true);
-  const { reloadCaptcha } = useCaptcha();
+  const { reloadCaptcha } = useCaptcha({ autoLoad: false });
   const dispatch = useDispatch();
 
   const togglePwdVisibility = useCallback(
