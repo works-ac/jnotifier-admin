@@ -6,3 +6,4 @@ scripts/
 .gitignore
 README.md
 credentials.json
+secrets.json
