@@ -18,7 +18,7 @@ import {
  *
  * @param {object} noticeDetails — the current row data from the MRT table
  */
-function useUpdateNoticeAlert(noticeDetails) {
+function useUpdateNoticeAlert(noticeDetails, isLocked = false) {
   const [form, setForm] = useState({
     noticeTitle: "",
     noticeDesc: "",
@@ -89,7 +89,7 @@ function useUpdateNoticeAlert(noticeDetails) {
    */
   const handleUpdate = useCallback(
     async function (successCallback, closeCallback) {
-      if (!noticeDetails?.id) return;
+      if (!noticeDetails?.id || isLocked) return;
       if (isSubmitting) return;
 
       setIsSubmitting(true);
@@ -114,7 +114,7 @@ function useUpdateNoticeAlert(noticeDetails) {
         setIsSubmitting(false);
       }
     },
-    [form, noticeDetails, isSubmitting, reset, dispatch, showErrorMsg],
+    [form, noticeDetails, isLocked, isSubmitting, reset, dispatch, showErrorMsg],
   );
 
   return {

@@ -13,7 +13,7 @@ function useLogin() {
   const [isLogging, setIsLogging] = useState(false);
   const [showOTPPanel, setShowOTPPanel] = useState(false);
   const { reset, showErrorMsg, alert, handleAlertOnClose } = useAppAlert();
-  const { reloadCaptcha } = useCaptcha();
+  const { reloadCaptcha } = useCaptcha({ autoLoad: false });
   const dispatch = useDispatch();
 
   const togglePwdVisibility = useCallback(

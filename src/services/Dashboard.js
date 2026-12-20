@@ -25,3 +25,11 @@ export async function getArchivedJobs() {
 export async function getArchivedNotices() {
   return await ApplicationApi.get(DASHBOARD_BASE_URI + "archived-notices");
 }
+
+export async function getTotalFreelanceJobs() {
+  return await ApplicationApi.get(DASHBOARD_BASE_URI + "total-freelance-jobs");
+}
+
+export async function getArchivedFreelanceJobs() {
+  return await ApplicationApi.get(DASHBOARD_BASE_URI + "archived-freelance-jobs");
+}

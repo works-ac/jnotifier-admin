@@ -7,20 +7,17 @@ import {
 } from "@mui/icons-material";
 import {
   Box,
-  Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
-  InputAdornment,
   TextField,
   Tooltip,
   Typography,
   useTheme,
 } from "@mui/material";
 import PropTypes from "prop-types";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { shareOnWhatsApp, whatsAppFormatter } from "../../helpers";
 import FlexBox from "../styled/FlexBox";
 import AppTooltip from "./AppTooltip";
@@ -47,9 +44,10 @@ function ShareDialog({
   const shareUrl = url || globalThis.location.href;
   const whatsAppDescription = whatsAppFormatter(recruitmentDesc);
 
-  const content = `📢📢📢📢 ${contentHeading} 📢📢📢📢
+  const defaultContent = useMemo(
+    () => `📢📢📢📢 ${contentHeading} 📢📢📢📢
   
-  👉👉 *Job Title:* ${recruitmentTitle}
+  👉👉 *Job Title:* ${recruitmentTitle || ""}
 
   👉👉 *Job Description*
 
@@ -57,8 +55,20 @@ function ShareDialog({
 
   *CLICK THE LINK GIVEN BELOW TO APPLY 👇👇👇👇*
 
-  🔗🔗 *${shareUrl}*`;
+  🔗🔗 *${shareUrl}*`,
+    [contentHeading, recruitmentTitle, whatsAppDescription, shareUrl],
+  );
+
+  const [editedContent, setEditedContent] = useState(null);
   const [copied, setCopied] = useState(false);
+
+  const content = editedContent ?? defaultContent;
+
+  const handleClose = () => {
+    setEditedContent(null);
+    setCopied(false);
+    onClose();
+  };
 
   const handleCopy = async () => {
     try {
@@ -73,7 +83,7 @@ function ShareDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       maxWidth="sm"
       fullWidth
       aria-labelledby="share-dialog-title"
@@ -91,7 +101,7 @@ function ShareDialog({
           <IconButton
             id="share-dialog-close-btn"
             size="small"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="close share dialog"
             sx={{
               color: theme.palette.secondary.main,
@@ -156,13 +166,14 @@ function ShareDialog({
         <TextField
           id="share-dialog-url-input"
           value={content}
+          onChange={(e) => setEditedContent(e.target.value)}
           fullWidth
-          disabled
+          minRows={6}
           sx={{
             textAlign: "justify",
           }}
           multiline
-          helperText="Please verify the text once before sharing it to others."
+          helperText="You can edit and verify the text before copying or sharing it with others."
         />
 
         {copied && (
@@ -180,7 +191,7 @@ function ShareDialog({
               userSelect: "none",
             }}
           >
-            Url copied on the clipboard
+            Content copied to clipboard
           </Typography>
         )}
 

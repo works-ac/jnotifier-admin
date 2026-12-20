@@ -131,6 +131,24 @@ export function getWhatsAppLink(phone, message = "") {
   return url;
 }
 
+export function getEmailLink(email, subject = "", message = "") {
+  const trimmedEmail = email?.toString().trim();
+  if (!trimmedEmail) return "";
+
+  const params = new URLSearchParams();
+  if (subject?.trim()) {
+    params.set("subject", subject.trim());
+  }
+  if (message?.trim()) {
+    params.set("body", message.trim());
+  }
+
+  const query = params.toString();
+  const encodedQuery = query ? `?${query.replace(/\+/g, "%20")}` : "";
+
+  return `mailto:${trimmedEmail}${encodedQuery}`;
+}
+
 export function getRoleName(role) {
   switch (role) {
     case AppConstants.ROLES.ADMIN:

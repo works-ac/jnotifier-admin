@@ -23,7 +23,7 @@ import {
 } from "@mui/material";
 import PropTypes from "prop-types";
 import React from "react";
-import Markdown from "react-markdown";
+import MarkdownRenderer from "../components/core/MarkdownRenderer";
 import useAppCss from "../hooks/useAppCss";
 import useJobDetails from "../hooks/useJobDetails";
 import { useSelector } from "react-redux";
@@ -115,7 +115,7 @@ function JobDetailsCard({
             component="div"
             sx={{ mb: 2, fontFamily: "Arial", textAlign: "justify" }}
           >
-            <Markdown>{shortDescription}</Markdown>
+            <MarkdownRenderer>{shortDescription}</MarkdownRenderer>
           </Box>
 
           <Accordion sx={GlobalAccordianCss} defaultExpanded>
@@ -141,7 +141,7 @@ function JobDetailsCard({
                 component="div"
                 sx={{ mb: 2, fontFamily: "Arial", textAlign: "justify" }}
               >
-                <Markdown>{viewPageDescription}</Markdown>
+                <MarkdownRenderer>{viewPageDescription}</MarkdownRenderer>
               </Box>
             </AccordionDetails>
 

@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 const initialState = {
   captchaId: null,
   captchaImage: null,
+  isLoading: false,
 };
 
 export const captchaSlice = createSlice({
@@ -13,12 +14,17 @@ export const captchaSlice = createSlice({
       state.captchaId = action.payload.captchaId;
       state.captchaImage = action.payload.captchaImage;
     },
+    setCaptchaLoading: (state, action) => {
+      state.isLoading = action.payload;
+    },
     clearCaptcha: (state) => {
       state.captchaId = null;
       state.captchaImage = null;
+      state.isLoading = false;
     },
   },
 });
 
-export const { clearCaptcha, setCaptcha } = captchaSlice.actions;
+export const { clearCaptcha, setCaptcha, setCaptchaLoading } =
+  captchaSlice.actions;
 export default captchaSlice.reducer;

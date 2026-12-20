@@ -14,7 +14,7 @@ function useEditJobCategoryMasterModal(categoryDetails, onSuccess, onClose) {
   }));
   const [captcha, setCaptcha] = useState("");
   const { alert, handleAlertOnClose, reset, showErrorMsg } = useAppAlert();
-  const { reloadCaptcha } = useCaptcha();
+  const { reloadCaptcha } = useCaptcha({ autoLoad: false });
   const { captchaId } = useSelector((state) => state.captcha);
 
   const handleTextboxOnChange = useCallback(function (e) {

@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   CircularProgress,
@@ -12,12 +13,13 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import { Close, Drafts, Edit, OpenInNew, QuestionMark } from "@mui/icons-material";
+import { Close, Drafts, Edit, Lock, OpenInNew, QuestionMark } from "@mui/icons-material";
 import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
 import React, { useCallback, useState } from "react";
 import PropTypes from "prop-types";
 import useUpdateNoticeAlert from "../../hooks/dialogs/useUpdateNoticeAlert";
 import useTagsInput from "../../hooks/core/useTagsInput";
+import useEditWindowConfig from "../../hooks/core/useEditWindowConfig";
 import TagsInput from "../core/TagsInput";
 import AppAlert from "../AppAlert";
 import Notes from "../Notes";
@@ -42,6 +44,8 @@ import MarkdownEditorModal from "./MarkdownEditorModal";
 function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
   const theme = useTheme();
   const { RequiredFieldCss, GlobalDialogTitle } = useAppCss();
+  const { editWindowDays, isEditLocked } = useEditWindowConfig();
+  const isLocked = isEditLocked(noticeDetails?.createdAt);
 
   const {
     form,
@@ -52,7 +56,7 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
     isSubmitting,
     alert,
     handleAlertOnClose,
-  } = useUpdateNoticeAlert(noticeDetails);
+  } = useUpdateNoticeAlert(noticeDetails, isLocked);
 
   const { handleAddTag, handleRemoveTag } = useTagsInput(setForm);
   const { showMdEditor, handleMdEditorDialog, handleMdEditorSubmitBtnClick } =
@@ -60,17 +64,22 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
 
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const handleUpdateBtnClick = useCallback(function (e) {
-    e.preventDefault();
-    setShowConfirm(true);
-  }, []);
+  const handleUpdateBtnClick = useCallback(
+    function (e) {
+      e.preventDefault();
+      if (isLocked) return;
+      setShowConfirm(true);
+    },
+    [isLocked],
+  );
 
   const handleConfirmOk = useCallback(
     async function () {
+      if (isLocked) return;
       await handleUpdate(onSuccess, onClose);
       setShowConfirm(false);
     },
-    [handleUpdate, onSuccess, onClose],
+    [handleUpdate, onSuccess, onClose, isLocked],
   );
 
   const handleConfirmCancel = useCallback(function () {
@@ -164,6 +173,12 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
               width: "100%",
             }}
           >
+            {isLocked && (
+              <Alert severity="warning" icon={<Lock fontSize="small" />}>
+                {`Content is locked. Notices can only be edited within ${editWindowDays} days of creation.`}
+              </Alert>
+            )}
+
             <AppAlert
               alert={alert}
               handleAlertOnClose={handleAlertOnClose}
@@ -184,7 +199,7 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
                 placeholder={field.placeholder}
                 rows={field.rows}
                 onChange={handleTextboxOnChange}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isLocked}
                 sx={RequiredFieldCss}
               />
             ))}
@@ -195,7 +210,11 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
                 size="small"
                 startIcon={<OpenInNew fontSize="small" />}
                 onClick={handleMdEditorDialog}
-                disabled={isSubmitting || (form.noticeDesc && form.noticeDesc.length > 2500)}
+                disabled={
+                  isSubmitting ||
+                  isLocked ||
+                  (form.noticeDesc && form.noticeDesc.length > 2500)
+                }
               >
                 Open Editor
               </Button>
@@ -205,7 +224,7 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
               tags={form.tags}
               onAddTag={handleAddTag}
               onRemoveTag={handleRemoveTag}
-              disabled={isSubmitting}
+              disabled={isSubmitting || isLocked}
               isRequired
             />
           </Box>
@@ -232,7 +251,7 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
             color="warning"
             startIcon={<Drafts fontSize="small" />}
             onClick={handleSaveAsDraft}
-            disabled={isSubmitting}
+            disabled={isSubmitting || isLocked}
           >
             Save as Draft
           </Button>
@@ -247,7 +266,7 @@ function UpdateNoticeAlertModal({ isOpen, onClose, onSuccess, noticeDetails }) {
                 <Edit fontSize="small" />
               )
             }
-            disabled={isSubmitting}
+            disabled={isSubmitting || isLocked}
             onClick={handleUpdateBtnClick}
           >
             {isSubmitting ? "Updating…" : "Update"}

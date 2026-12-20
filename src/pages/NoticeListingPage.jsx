@@ -22,6 +22,7 @@ import ConfirmationDialog from "../components/ConfirmationDialog";
 import AddNoticeAlert from "../components/dialogs/AddNoticeAlert";
 import ViewNoticeModal from "../components/dialogs/ViewNoticeModal";
 import UpdateNoticeAlertModal from "../components/dialogs/UpdateNoticeAlertModal";
+import ConvertNoticeToJobModal from "../components/dialogs/ConvertNoticeToJobModal";
 
 function NoticeListingPage() {
   const theme = useTheme();
@@ -45,6 +46,7 @@ function NoticeListingPage() {
     dialogContent,
     showDialog,
     showEditDialog,
+    showConvertDialog,
     loading,
     row,
     showDeleteDialog,
@@ -52,6 +54,7 @@ function NoticeListingPage() {
     setShowDialog,
     setShowViewDialog,
     setShowEditDialog,
+    setShowConvertDialog,
     markAsArchived,
     activateJobAlert,
     deleteJobAlert,
@@ -70,7 +73,7 @@ function NoticeListingPage() {
 
   const onSuccess = useCallback(async function () {
     await fetchAllNotices();
-  }, []);
+  }, [fetchAllNotices]);
 
   return (
     <>
@@ -167,6 +170,16 @@ function NoticeListingPage() {
           isOpen={showEditDialog}
           noticeDetails={row}
           onClose={() => setShowEditDialog(false)}
+          onSuccess={onSuccess}
+        />
+      )}
+
+      {showConvertDialog && (
+        <ConvertNoticeToJobModal
+          key={row?.id ?? "convert-notice"}
+          open={showConvertDialog}
+          noticeDetails={row}
+          onClose={() => setShowConvertDialog(false)}
           onSuccess={onSuccess}
         />
       )}

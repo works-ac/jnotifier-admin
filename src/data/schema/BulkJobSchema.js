@@ -1,5 +1,6 @@
 import z from "zod";
 import dayjs from "dayjs";
+import { AppVariables } from "../../app/AppVariables";
 
 export const BulkJobRowSchema = z
   .object({
@@ -22,9 +23,11 @@ export const BulkJobRowSchema = z
       .refine((val) => dayjs(val).isValid(), "Invalid start date format")
       .refine((val) => {
         const d = dayjs(val).startOf("day");
-        const minDate = dayjs().startOf("day").subtract(10, "day");
+        const minDate = dayjs()
+          .startOf("day")
+          .subtract(AppVariables.JOB_START_DATE_MAX_PAST_DAYS, "day");
         return !d.isBefore(minDate);
-      }, "Start date cannot be older than 10 days from today"),
+      }, `Start date cannot be older than ${AppVariables.JOB_START_DATE_MAX_PAST_DAYS} days from today`),
     applicationEndDate: z
       .string({ required_error: "End date is required" })
       .refine((val) => dayjs(val).isValid(), "Invalid end date format"),

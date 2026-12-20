@@ -20,6 +20,7 @@ import {
   Campaign,
   Dashboard,
   FolderZip,
+  LaptopMac,
   People,
   PermMedia,
   Visibility,
@@ -413,6 +414,59 @@ function DashboardPage() {
                 </Card>
               )}
             </Grid>
+
+            {[
+              {
+                title: "Total Freelance Jobs",
+                subheader: `Freelance jobs created overall (${stats.activeFreelanceJobs} active)`,
+                value: stats.totalFreelanceJobs,
+                color: theme.palette.primary.main,
+                icon: <LaptopMac fontSize="small" color="primary" />,
+              },
+              {
+                title: "Archived Freelance Jobs",
+                subheader: "Freelance jobs marked as archived",
+                value: stats.archivedFreelanceJobs,
+                color: theme.palette.secondary.main,
+                icon: <Archive fontSize="small" color="secondary" />,
+              },
+            ].map((item) => (
+              <Grid size={{ xs: 12, sm: 6 }} key={item.title}>
+                {isLoading.stats ? (
+                  <Skeleton
+                    variant="rectangular"
+                    width="100%"
+                    height={180}
+                    sx={{ borderRadius: 2 }}
+                  />
+                ) : (
+                  <Card
+                    sx={{
+                      border: `1px solid ${theme.palette.secondary.A100}`,
+                      borderRadius: 2,
+                      boxShadow: 1,
+                    }}
+                  >
+                    <CardHeader
+                      title={item.title}
+                      subheader={item.subheader}
+                      action={<IconButton>{item.icon}</IconButton>}
+                    />
+                    <CardContent>
+                      <Typography
+                        variant="h2"
+                        sx={{
+                          fontWeight: 700,
+                          color: item.color,
+                        }}
+                      >
+                        {item.value}
+                      </Typography>
+                    </CardContent>
+                  </Card>
+                )}
+              </Grid>
+            ))}
           </Grid>
         </Box>
       </Paper>

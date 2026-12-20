@@ -2,6 +2,7 @@ import {
   CloudUpload,
   DateRangeTwoTone,
   Edit,
+  Lock,
   OpenInNew,
   Pause,
   PlayArrow,
@@ -23,10 +24,12 @@ import { manageJobState } from "../../services/JobService";
 import { toast } from "react-toastify";
 import { getToastNotification } from "../../helpers";
 import useViews from "../core/useViews";
+import useEditWindowConfig from "../core/useEditWindowConfig";
 import dayjs from "dayjs";
 
 export default function useMRTColDefsFactory() {
   const { GlobalChipCss } = useAppCss();
+  const { editWindowDays, isEditLocked } = useEditWindowConfig();
   const [isProcessing, setIsProcessing] = useState(false);
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -78,12 +81,16 @@ export default function useMRTColDefsFactory() {
     setShowViewDialog(true);
   }, []);
 
-  const handleEditBtn = useCallback(async function (rowData) {
-    if (!rowData) return;
+  const handleEditBtn = useCallback(
+    async function (rowData) {
+      if (!rowData) return;
+      if (isEditLocked(rowData?.createdOn ?? rowData?.createdAt)) return;
 
-    setJobDetails(rowData);
-    setShowEditDialog(true);
-  }, []);
+      setJobDetails(rowData);
+      setShowEditDialog(true);
+    },
+    [isEditLocked],
+  );
 
   const handleUploadFilesBtn = useCallback(async function (rowData) {
     if (!rowData) return;
@@ -196,6 +203,7 @@ export default function useMRTColDefsFactory() {
         Cell: ({ row }) => {
           const record = row.original;
           const isActive = record?.status;
+          const isLocked = isEditLocked(record?.createdOn ?? record?.createdAt);
 
           return (
             <Paper
@@ -247,18 +255,29 @@ export default function useMRTColDefsFactory() {
                 </IconButton>
               </Tooltip>
 
-              <Tooltip title="Edit" arrow>
-                <IconButton
-                  color="warning"
-                  onClick={() => handleEditBtn(row?.original)}
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <CircularProgress size={16} color="secondary" />
-                  ) : (
-                    <Edit fontSize="small" />
-                  )}
-                </IconButton>
+              <Tooltip
+                title={
+                  isLocked
+                    ? `Content locked. Jobs can only be edited within ${editWindowDays} days of creation.`
+                    : "Edit"
+                }
+                arrow
+              >
+                <span>
+                  <IconButton
+                    color="warning"
+                    onClick={() => handleEditBtn(row?.original)}
+                    disabled={isLoading || isLocked}
+                  >
+                    {isLoading ? (
+                      <CircularProgress size={16} color="secondary" />
+                    ) : isLocked ? (
+                      <Lock fontSize="small" />
+                    ) : (
+                      <Edit fontSize="small" />
+                    )}
+                  </IconButton>
+                </span>
               </Tooltip>
 
               <Tooltip title="Views" arrow>
@@ -290,7 +309,16 @@ export default function useMRTColDefsFactory() {
         },
       },
     ],
-    [isProcessing, handleUploadFilesBtn, handleEditBtn, handleViewBtn, GlobalChipCss, isLoading],
+    [
+      isProcessing,
+      handleUploadFilesBtn,
+      handleEditBtn,
+      handleViewBtn,
+      GlobalChipCss,
+      isLoading,
+      editWindowDays,
+      isEditLocked,
+    ],
   );
 
   return {

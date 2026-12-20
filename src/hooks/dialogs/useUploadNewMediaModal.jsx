@@ -9,7 +9,7 @@ function useUploadNewMediaModal(onCloseCb, onSuccessCb) {
   const [captcha, setCaptcha] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { alert, handleAlertOnClose, reset, showErrorMsg } = useAppAlert();
-  const { reloadCaptcha } = useCaptcha();
+  const { reloadCaptcha } = useCaptcha({ autoLoad: false });
   const { captchaId } = useSelector((state) => state.captcha);
 
   const handleCaptchaChange = useCallback((e) => {
