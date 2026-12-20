@@ -17,6 +17,7 @@ import JobCategoryMasterPage from "../pages/JobCategoryMasterPage";
 import UserMgmtPage from "../pages/sa/UserMgmtPage";
 import UtilitiesPage from "../pages/admin/UtilitiesPage";
 import HelpCentrePage from "../pages/HelpCentrePage";
+import SettingsPage from "../pages/SettingsPage";
 import ErrorPage from "../pages/core/ErrorPage";
 import TermsPage from "../pages/TermsPage";
 import PrivacyPolicyPage from "../pages/PrivacyPolicyPage";
@@ -140,6 +141,18 @@ const AppRoutes = createBrowserRouter([
           <CheckAuthStatus>
             <CheckPermissionStatus allowedRoles={["ROLE_ADMIN"]}>
               <UtilitiesPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
+        path: "settings",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus
+              allowedRoles={["ROLE_ADMIN", "ROLE_SUPERADMIN"]}
+            >
+              <SettingsPage />
             </CheckPermissionStatus>
           </CheckAuthStatus>
         ),

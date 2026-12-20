@@ -41,6 +41,7 @@ import {
 } from "@mui/icons-material";
 import { getInitials } from "../helpers";
 import Heading from "../components/Heading";
+import BackButton from "../components/core/BackButton";
 import Notes from "../components/Notes";
 import ConfirmationDialog from "../components/ConfirmationDialog";
 import EditAccount from "../components/dialogs/EditAccount";
@@ -99,6 +100,7 @@ function AccountsPage() {
 
   return (
     <Container maxWidth sx={{ my: 2 }}>
+      <BackButton />
       <Paper variant="elevation" elevation={4} sx={GlobalPaperCss}>
         <Heading
           Icon={Person}

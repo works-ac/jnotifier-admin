@@ -18,6 +18,7 @@ import FeaturedVideoIcon from "@mui/icons-material/FeaturedVideo";
 import FlexBox from "../components/styled/FlexBox";
 import useHelpCenter from "../hooks/features/useHelpCenter";
 import HelpCenterVideoModal from "../components/dialogs/HelpCenterVideoModal";
+import BackButton from "../components/core/BackButton";
 
 function HelpCentrePage() {
   const theme = useTheme();
@@ -27,6 +28,7 @@ function HelpCentrePage() {
   return (
     <>
       <Container maxWidth="xl" sx={{ my: 2 }}>
+        <BackButton />
         <Paper variant="elevation" elevation={2} sx={GlobalPaperCss}>
           <Heading
             Icon={HelpCenter}

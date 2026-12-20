@@ -1,5 +1,6 @@
 import z from "zod";
 import dayjs from "dayjs";
+import { AppVariables } from "../../app/AppVariables";
 
 export const MAX_MARKDOWN_SIZE_MB = 5;
 export const MAX_PDF_SIZE_MB = 50;
@@ -21,9 +22,12 @@ export const ConvertNoticeToJobSchema = z
       .refine((val) => {
         const start = dayjs(val, "YYYY-MM-DD", true);
         const today = dayjs();
-        const pastCurrentDate = dayjs().subtract(10, "day");
+        const pastCurrentDate = dayjs().subtract(
+          AppVariables.JOB_START_DATE_MAX_PAST_DAYS,
+          "day",
+        );
         return !(start.isBefore(today, "day") && start.isBefore(pastCurrentDate, "day"));
-      }, "You're not allowed to create jobs with application start date older than 10 days from today."),
+      }, `You're not allowed to create jobs with application start date older than ${AppVariables.JOB_START_DATE_MAX_PAST_DAYS} days from today.`),
     applicationEndDate: z
       .string()
       .min(1, "Application end date is required")

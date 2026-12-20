@@ -1,12 +1,10 @@
 import HomeIcon from "@mui/icons-material/Home";
-import PersonIcon from "@mui/icons-material/Person";
 import WorkIcon from "@mui/icons-material/Work";
 import SearchIcon from "@mui/icons-material/Search";
 import AddAlertIcon from "@mui/icons-material/AddAlert";
 import MovieIcon from "@mui/icons-material/Movie";
 import {
   Dashboard,
-  HelpCenter,
   LaptopMac,
   People,
   Settings,
@@ -102,24 +100,10 @@ export const SidebarNavData = [
     ],
   },
   {
-    id: "utilities",
-    label: "Utilities",
+    id: "settings",
+    label: "Settings",
     icon: Settings,
-    roles: ["ROLE_ADMIN"],
-    href: "/utilities",
-  },
-  {
-    id: "help",
-    label: "Help Center",
-    icon: HelpCenter,
     roles: ["ROLE_ADMIN", "ROLE_SUPERADMIN"],
-    href: "/help",
-  },
-  {
-    id: "account",
-    label: "My Account",
-    icon: PersonIcon,
-    href: "/account",
-    roles: null,
+    href: "/settings",
   },
 ];

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import useAppAlert from "./useAppAlert";
 import { createJob, editJob } from "../services/JobService";
 import dayjs from "dayjs";
+import { AppVariables } from "../app/AppVariables";
 import { AddNewJobPostingSchema } from "../data/schema/AddNewJobPostingSchema";
 import { showZodValidationError } from "../helpers";
 import { useDispatch, useSelector } from "react-redux";
@@ -158,14 +159,14 @@ function useAddJob(onSuccess, open = false) {
       const applicationEndDate = dayjs(payload.applicationEndDate);
       const applicationStartDate = dayjs(payload.applicationStartDate);
       const todayDate = dayjs();
-      const pastCurrentDate = dayjs().subtract(10, "day");
+      const pastCurrentDate = dayjs().subtract(AppVariables.JOB_START_DATE_MAX_PAST_DAYS, "day");
 
       if (
         applicationStartDate.isBefore(todayDate, "day") &&
         applicationStartDate.isBefore(pastCurrentDate, "day")
       ) {
         throw new Error(
-          "You're not allowed to create jobs with application start date older than 10 days from today.",
+          `You're not allowed to create jobs with application start date older than ${AppVariables.JOB_START_DATE_MAX_PAST_DAYS} days from today.`,
         );
       }
 
@@ -251,14 +252,14 @@ function useAddJob(onSuccess, open = false) {
         if (!oldApplicationStartDate.isSame(payload.applicationStartDate)) {
           const applicationStartDate = dayjs(payload.applicationStartDate);
           const todayDate = dayjs();
-          const pastCurrentDate = dayjs().subtract(10, "day");
+          const pastCurrentDate = dayjs().subtract(AppVariables.JOB_START_DATE_MAX_PAST_DAYS, "day");
 
           if (
             applicationStartDate.isBefore(todayDate, "day") &&
             applicationStartDate.isBefore(pastCurrentDate, "day")
           ) {
             throw new Error(
-              "You're not allowed to create jobs with application start date older than 10 days from today.",
+              `You're not allowed to create jobs with application start date older than ${AppVariables.JOB_START_DATE_MAX_PAST_DAYS} days from today.`,
             );
           }
         }
