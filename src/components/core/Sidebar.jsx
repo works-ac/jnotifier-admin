@@ -15,8 +15,9 @@ import NavGroup from "./NavGroup";
 import { SidebarNavData } from "../../data/SidebarData";
 import { getRoleName } from "../../helpers";
 import NavbarLogo from "./NavbarLogo";
+import { Menu } from "@mui/icons-material";
 
-const DRAWER_EXPANDED_WIDTH = 240;
+const DRAWER_EXPANDED_WIDTH = 280;
 const DRAWER_COLLAPSED_WIDTH = 64;
 
 /**
@@ -114,21 +115,16 @@ function Sidebar({ expanded, onToggle }) {
                 width: "100%",
               }}
             >
-              <NavbarLogo src="/logo.png" alt="Job Notifier Logo" />
+              <NavbarLogo src="/logo.png" alt="Job Notifier Logo" height={64} />
 
-              <Typography
-                variant="subtitle1"
-                sx={{ fontWeight: 700, lineHeight: 1.2, whiteSpace: "nowrap" }}
-              >
-                Job Notifier
-              </Typography>
               <IconButton
                 onClick={onToggle}
-                size="small"
-                sx={{
-                  bgcolor: "action.hover",
-                  "&:hover": { bgcolor: "action.selected" },
-                }}
+                size="medium"
+                sx={(theme) => ({
+                  bgcolor: theme.palette.warning.main,
+                  "&:hover": { bgcolor: theme.palette.warning.light },
+                  color: "white",
+                })}
                 aria-label="Collapse sidebar"
               >
                 <ChevronLeftIcon fontSize="small" />
@@ -136,9 +132,17 @@ function Sidebar({ expanded, onToggle }) {
             </Box>
           ) : (
             /* Collapsed: clicking the logo expands the sidebar */
-            <IconButton onClick={onToggle} aria-label="Expand sidebar">
-              <NavbarLogo src="/logo.png" alt="Job Notifier Logo" height={40} />
-            </IconButton>
+            <Box
+              onClick={onToggle}
+              sx={{
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Menu fontSize="small" />
+            </Box>
           )}
         </Box>
 

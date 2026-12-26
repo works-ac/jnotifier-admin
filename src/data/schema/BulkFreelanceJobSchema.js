@@ -12,13 +12,8 @@ export const BulkFreelanceJobRowSchema = z.object({
     .max(100, "Job title cannot exceed 100 characters.")
     .regex(
       FREELANCE_TITLE_REGEX,
-      "Job title can only contain letters, numbers, spaces, and / ( ) , & - characters.",
+      "Job title can only contain letters, numbers, spaces, and / ( ) , & . - characters.",
     ),
-  description: z
-    .string({ required_error: "Job description is required." })
-    .trim()
-    .min(10, "Job description must be at least 10 characters long.")
-    .max(2000, "Job description cannot exceed 2000 characters."),
   tags: z
     .string()
     .trim()

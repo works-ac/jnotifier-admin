@@ -24,7 +24,7 @@ function AppAlert({
     }
   }, [alert?.isOpen]);
 
-  if (!alert.isOpen) return <></>;
+  if (!alert?.isOpen) return <></>;
   return (
     <Container maxWidth={width} sx={{ my }} ref={alertBoxRef}>
       <Alert

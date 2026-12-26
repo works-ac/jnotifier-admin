@@ -23,6 +23,7 @@ import ViewJobModal from "../components/dialogs/ViewJobModal";
 import EditJobModal from "../components/dialogs/EditJobModal";
 import BulkJobCreationModal from "../components/dialogs/BulkJobCreationModal";
 import UploadJobFilesModal from "../components/dialogs/UploadJobFilesModal";
+import UploadJobUpdatesModal from "../components/dialogs/UploadJobUpdatesModal";
 
 function ListedJobs() {
   const theme = useTheme();
@@ -45,12 +46,14 @@ function ListedJobs() {
     setShowViewDialog,
     setShowEditDialog,
     setShowUploadFilesDialog,
+    setShowUploadUpdatesDialog,
     pendingToggle,
     isProcessing,
     jobDetails,
     showViewDialog,
     showEditDialog,
     showUploadFilesDialog,
+    showUploadUpdatesDialog,
   } = useMRTColDefsFactory();
 
   const table = useMaterialReactTable({
@@ -91,7 +94,10 @@ function ListedJobs() {
 
   const handleUploadFilesSuccess = () => {
     setShowUploadFilesDialog(false);
-    setPagination({ pageIndex: pagination.pageIndex, pageSize: pagination.pageSize });
+    setPagination({
+      pageIndex: pagination.pageIndex,
+      pageSize: pagination.pageSize,
+    });
   };
 
   return (
@@ -101,7 +107,7 @@ function ListedJobs() {
           Icon={Work}
           iconColor={theme.palette.warning.main}
           color={theme.palette.primary.main}
-          text="Listed Jobs"
+          text="Government Jobs"
         />
 
         <Divider />
@@ -192,6 +198,17 @@ function ListedJobs() {
           job={jobDetails}
           onClose={() => setShowUploadFilesDialog(false)}
           onSuccess={handleUploadFilesSuccess}
+        />
+      )}
+      {showUploadUpdatesDialog && (
+        <UploadJobUpdatesModal
+          open={showUploadUpdatesDialog}
+          job={jobDetails}
+          onClose={() => setShowUploadUpdatesDialog(false)}
+          onSuccess={() => {
+            setShowUploadUpdatesDialog(false);
+            setPagination({ pageIndex: 0, pageSize: pagination.pageSize });
+          }}
         />
       )}
     </Container>

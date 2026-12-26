@@ -39,7 +39,10 @@ import AppAlert from "../AppAlert";
 import useAppCss from "../../hooks/useAppCss";
 import EditBulkJobRowModal from "./EditBulkJobRowModal";
 import { parseBulkJobExcel } from "../../helpers/excelParser";
-import { bulkCreateJobs, downloadBulkTemplate } from "../../services/JobService";
+import {
+  bulkCreateJobs,
+  downloadBulkTemplate,
+} from "../../services/JobService";
 import { getToastNotification } from "../../helpers";
 
 function BulkJobCreationModal({ open, onClose, onSuccess }) {
@@ -309,7 +312,12 @@ function BulkJobCreationModal({ open, onClose, onSuccess }) {
                 label={val ? dayjs(val).format("DD-MM-YYYY") : "Missing"}
                 sx={GlobalChipCss}
                 color={hasError ? "error" : "default"}
-                icon={<DateRangeTwoTone fontSize="small" color={hasError ? "error" : "success"} />}
+                icon={
+                  <DateRangeTwoTone
+                    fontSize="small"
+                    color={hasError ? "error" : "success"}
+                  />
+                }
                 variant="outlined"
               />
             </Tooltip>
@@ -332,7 +340,12 @@ function BulkJobCreationModal({ open, onClose, onSuccess }) {
                 label={val ? dayjs(val).format("DD-MM-YYYY") : "Missing"}
                 sx={GlobalChipCss}
                 color={hasError ? "error" : "default"}
-                icon={<DateRangeTwoTone fontSize="small" color={hasError ? "error" : "success"} />}
+                icon={
+                  <DateRangeTwoTone
+                    fontSize="small"
+                    color={hasError ? "error" : "success"}
+                  />
+                }
                 variant="outlined"
               />
             </Tooltip>
@@ -512,7 +525,14 @@ function BulkJobCreationModal({ open, onClose, onSuccess }) {
               mb: 2,
             }}
           >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                flexWrap: "wrap",
+              }}
+            >
               <Button
                 variant="outlined"
                 color="primary"
@@ -620,8 +640,10 @@ function BulkJobCreationModal({ open, onClose, onSuccess }) {
                 color="text.secondary"
                 sx={{ maxWidth: 500, mx: "auto", mb: 2 }}
               >
-                Upload the completed <code>bulk-job-creation-template.xlsx</code>.
-                You can create up to 25 jobs at a time. The uploaded jobs will be previewed below so you can update individual rows before saving.
+                Upload the completed{" "}
+                <code>bulk-job-creation-template.xlsx</code>. You can create up
+                to 25 jobs at a time. The uploaded jobs will be previewed below
+                so you can update individual rows before saving.
               </Typography>
               <Button
                 variant="contained"
@@ -646,7 +668,8 @@ function BulkJobCreationModal({ open, onClose, onSuccess }) {
                   color="error"
                   sx={{ display: "block", mb: 1, fontWeight: 600 }}
                 >
-                  * Some rows have errors (marked in red). Click the Edit button in the Action column to fix errors before submitting.
+                  * Some rows have errors (marked in red). Click the Edit button
+                  in the Action column to fix errors before submitting.
                 </Typography>
               )}
               <MaterialReactTable table={table} />

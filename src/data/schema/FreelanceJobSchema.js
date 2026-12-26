@@ -1,6 +1,6 @@
 import z from "zod";
 
-export const FREELANCE_TITLE_REGEX = /^[A-Za-z0-9/(),&\s-]+$/;
+export const FREELANCE_TITLE_REGEX = /^[A-Za-z0-9/(),&.\s-]+$/;
 export const FREELANCE_TAGS_REGEX = /^[A-Za-z0-9\s,/-]+$/;
 
 export const FreelanceJobSchema = z.object({
@@ -11,7 +11,7 @@ export const FreelanceJobSchema = z.object({
     .max(100, "Job title cannot exceed 100 characters.")
     .regex(
       FREELANCE_TITLE_REGEX,
-      "Job title can only contain letters, numbers, spaces, and / ( ) , & - characters.",
+      "Job title can only contain letters, numbers, spaces, and / ( ) , & . - characters.",
     ),
   description: z
     .string()

@@ -184,11 +184,10 @@ export async function parseBulkFreelanceJobExcel(file) {
 
           const title = String(row[1] ?? "").trim();
           const tags = String(row[2] ?? "").trim();
-          const description = String(row[3] ?? "").trim();
-          const rowStatus = String(row[4] ?? "").trim();
+          const rowStatus = String(row[3] ?? "").trim();
 
           // Ignore blank rows (even if Sr. No. column is pre-numbered)
-          if (!title && !tags && !description && !rowStatus) continue;
+          if (!title && !tags && !rowStatus) continue;
 
           // Skip rows already marked as Uploaded
           if (rowStatus.toLowerCase() === "uploaded") {
@@ -207,7 +206,6 @@ export async function parseBulkFreelanceJobExcel(file) {
             rowNumber: i + 1,
             title,
             tags,
-            description,
             excelStatus: rowStatus || "Pending",
           };
 

@@ -11,8 +11,11 @@ export const fileSlice = createSlice({
     toggleState: (state) => {
       state.isDisabled = !state.isDisabled;
     },
+    setDisabled: (state, action) => {
+      state.isDisabled = Boolean(action.payload);
+    },
   },
 });
 
-export const { toggleState } = fileSlice.actions;
+export const { toggleState, setDisabled } = fileSlice.actions;
 export default fileSlice.reducer;

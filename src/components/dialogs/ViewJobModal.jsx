@@ -2,6 +2,7 @@ import {
   CalendarMonth,
   Check,
   Close,
+  Delete,
   DeleteForever,
   Download,
   ExpandMore,
@@ -13,6 +14,7 @@ import {
 } from "@mui/icons-material";
 import {
   Accordion,
+  AccordionActions,
   AccordionDetails,
   AccordionSummary,
   Box,
@@ -23,6 +25,7 @@ import {
   DialogActions,
   DialogContent,
   Divider,
+  IconButton,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -39,9 +42,46 @@ import dayjs from "dayjs";
 import useViewJobModal from "../../hooks/dialogs/useViewJobModal";
 import ShareDialog from "../core/ShareDialog";
 import AppDialogTitle from "../core/AppDialogTitle";
+import ConfirmationDialog from "../ConfirmationDialog";
+import { deleteJobUpdate } from "../../services/JobService";
+import { toast } from "react-toastify";
+import { getToastNotification } from "../../helpers";
 
 function ViewJobModal({ isOpen = false, onClose = () => {}, jobDetails = {} }) {
   const theme = useTheme();
+  const [updatesList, setUpdatesList] = React.useState(
+    jobDetails?.updates || [],
+  );
+  const [deletingUpdateId, setDeletingUpdateId] = React.useState(null);
+  const [pendingDeleteUpdate, setPendingDeleteUpdate] = React.useState(null);
+
+  useEffect(() => {
+    setUpdatesList(jobDetails?.updates || []);
+  }, [jobDetails?.updates]);
+
+  const confirmDeleteUpdate = useCallback(async () => {
+    if (!pendingDeleteUpdate) return;
+    const { id } = pendingDeleteUpdate;
+    setDeletingUpdateId(id);
+    try {
+      await deleteJobUpdate(id);
+      setUpdatesList((prev) =>
+        prev.map((u) => (u.id === id ? { ...u, isActive: false } : u)),
+      );
+      setPendingDeleteUpdate(null);
+      toast.success(
+        "Job update deleted successfully!",
+        getToastNotification({ position: "top-right" }),
+      );
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message || "Failed to delete job update.",
+        getToastNotification({ position: "top-right" }),
+      );
+    } finally {
+      setDeletingUpdateId(null);
+    }
+  }, [pendingDeleteUpdate]);
   const { GlobalNormalChipCss, GlobalChipCss, GlobalAccordianCss } =
     useAppCss();
   const {
@@ -336,6 +376,136 @@ function ViewJobModal({ isOpen = false, onClose = () => {}, jobDetails = {} }) {
               </AccordionDetails>
             </Accordion>
           )}
+
+          {updatesList?.length > 0 && (
+            <Accordion sx={GlobalAccordianCss} defaultExpanded>
+              <AccordionSummary
+                aria-controls="admin-updates-content"
+                id="admin-updates-header"
+                expandIcon={<ExpandMore fontSize="small" />}
+              >
+                <Typography
+                  variant="h6"
+                  sx={{
+                    textTransform: "uppercase",
+                    fontWeight: 700,
+                    color: theme.palette.primary.A700,
+                  }}
+                >
+                  Updates ({updatesList.length})
+                </Typography>
+              </AccordionSummary>
+
+              <AccordionDetails>
+                {updatesList.map((u, index) => (
+                  <Accordion
+                    key={u.id ?? index}
+                    variant="outlined"
+                    defaultExpanded={index === updatesList.length - 1}
+                    sx={{
+                      mb: 1.5,
+                      borderRadius: 1.5,
+                      "&:before": { display: "none" },
+                      "&:last-child": { mb: 0 },
+                    }}
+                  >
+                    <AccordionSummary
+                      aria-controls={`admin-update-${index + 1}-content`}
+                      id={`admin-update-${index + 1}-header`}
+                      expandIcon={<ExpandMore fontSize="small" />}
+                    >
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "center",
+                          gap: 0.25,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <Typography
+                          variant="subtitle1"
+                          sx={{
+                            fontWeight: 700,
+                            color: theme.palette.primary.main,
+                          }}
+                        >
+                          Update {index + 1}
+                        </Typography>
+
+                        <FlexBox
+                          sx={{
+                            gap: 1,
+                            flexWrap: "wrap",
+                            alignItems: "center",
+                            px: 0.5,
+                          }}
+                        >
+                          {u.createdAt && (
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                              sx={{ fontWeight: 700 }}
+                            >
+                              Posted on:
+                            </Typography>
+                          )}
+
+                          {u.createdAt && (
+                            <Typography
+                              variant="caption"
+                              color="text.secondary"
+                            >
+                              {dayjs(u.createdAt).format(
+                                "DD MMM YYYY, hh:mm A",
+                              )}
+                            </Typography>
+                          )}
+
+                          <Chip
+                            size="small"
+                            label={u.isActive ? "Active" : "Inactive"}
+                            color={u.isActive ? "success" : "error"}
+                            variant="outlined"
+                            sx={{ fontSize: "12px", borderRadius: 2 }}
+                          />
+                        </FlexBox>
+                      </Box>
+                    </AccordionSummary>
+
+                    <AccordionDetails>
+                      <Markdown remarkPlugins={[remarkGfm]}>
+                        {u.content}
+                      </Markdown>
+                    </AccordionDetails>
+
+                    <AccordionActions>
+                      <AppTooltip title="Delete Update" placement="top">
+                        <IconButton
+                          color="error"
+                          size="small"
+                          disabled={deletingUpdateId === u.id || !u.isActive}
+                          onClick={() =>
+                            setPendingDeleteUpdate({
+                              id: u.id,
+                              number: index + 1,
+                            })
+                          }
+                          aria-label={`Delete Update ${index + 1}`}
+                        >
+                          {deletingUpdateId === u.id ? (
+                            <CircularProgress size={16} color="error" />
+                          ) : (
+                            <Delete fontSize="small" />
+                          )}
+                        </IconButton>
+                      </AppTooltip>
+                    </AccordionActions>
+                  </Accordion>
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          )}
         </DialogContent>
 
         <DialogActions sx={{ backgroundColor: "secondary.A50" }}>
@@ -400,6 +570,17 @@ function ViewJobModal({ isOpen = false, onClose = () => {}, jobDetails = {} }) {
           title="Share Window"
         />
       )}
+      <ConfirmationDialog
+        open={Boolean(pendingDeleteUpdate)}
+        isLoading={Boolean(deletingUpdateId)}
+        Icon={DeleteForever}
+        heading="Confirm Delete Update"
+        text={`Are you sure you want to delete Update ${pendingDeleteUpdate?.number}?`}
+        onCancel={() => {
+          if (!deletingUpdateId) setPendingDeleteUpdate(null);
+        }}
+        onSuccess={confirmDeleteUpdate}
+      />
     </>
   );
 }

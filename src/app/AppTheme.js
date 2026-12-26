@@ -41,7 +41,6 @@ const AppTheme = createTheme({
     },
     secondary: {
       main: "#737373",
-      A50: "#f8fafc",
       A100: "#cbd5e1",
       A200: "#e2e8f0",
       A50: "#f1f5f9",
@@ -67,6 +66,12 @@ const AppTheme = createTheme({
       main: "#9C27B0",
       hover: "#7B1FA2",
       hoverBackground: "#F3E5F5",
+    },
+    custom: {
+      sky: {
+        A200: "#a5f3fc",
+        A500: "#0ea5e9",
+      },
     },
   },
   components: {

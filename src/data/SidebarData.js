@@ -1,15 +1,9 @@
 import HomeIcon from "@mui/icons-material/Home";
 import WorkIcon from "@mui/icons-material/Work";
-import SearchIcon from "@mui/icons-material/Search";
 import AddAlertIcon from "@mui/icons-material/AddAlert";
 import MovieIcon from "@mui/icons-material/Movie";
-import {
-  Dashboard,
-  LaptopMac,
-  People,
-  Settings,
-  Storage,
-} from "@mui/icons-material";
+import { Dashboard, Feedback, LocationCity, MiscellaneousServices, People, Settings, Storage } from "@mui/icons-material";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 
 /**
  * Sidebar navigation data with role-based visibility.
@@ -46,8 +40,8 @@ export const SidebarNavData = [
     children: [
       {
         id: "listed-jobs",
-        label: "Listed Jobs",
-        icon: SearchIcon,
+        label: "Government Jobs",
+        icon: AccountBalanceIcon,
         href: "/jobs/listed",
       },
       {
@@ -58,8 +52,8 @@ export const SidebarNavData = [
       },
       {
         id: "freelance-jobs",
-        label: "Freelance Jobs",
-        icon: LaptopMac,
+        label: "Private and Freelance Jobs",
+        icon: WorkIcon,
         href: "/jobs/freelance",
       },
     ],
@@ -86,6 +80,13 @@ export const SidebarNavData = [
     href: "/sa/user-management",
   },
   {
+    id: "feedback-mgmt",
+    label: "Feedback Management",
+    icon: Feedback,
+    roles: ["ROLE_SUPERADMIN"],
+    href: "/sa/feedback-management",
+  },
+  {
     id: "masters",
     label: "Masters",
     icon: Storage,
@@ -96,6 +97,18 @@ export const SidebarNavData = [
         label: "Job Categories",
         icon: WorkIcon,
         href: "/masters/job-categories",
+      },
+      {
+        id: "service-master",
+        label: "Service Master",
+        icon: MiscellaneousServices,
+        href: "/masters/services",
+      },
+      {
+        id: "state-master",
+        label: "State Master",
+        icon: LocationCity,
+        href: "/masters/states",
       },
     ],
   },

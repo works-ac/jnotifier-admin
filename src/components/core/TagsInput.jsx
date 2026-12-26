@@ -26,7 +26,7 @@ function TagsInput({
 
   const handleAdd = () => {
     if (!input.trim()) return;
-    onAddTag(input.trim().toUpperCase());
+    onAddTag(input.trim());
     setInput("");
   };
 

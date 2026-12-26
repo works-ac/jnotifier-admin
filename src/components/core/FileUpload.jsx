@@ -9,7 +9,7 @@ import {
 import { CloudUpload, UploadFile } from "@mui/icons-material";
 import PropTypes from "prop-types";
 import { useDispatch } from "react-redux";
-import { toggleState } from "../../redux/slices/FileUploadSlice";
+import { setDisabled } from "../../redux/slices/FileUploadSlice";
 
 function FileUpload({
   onFileChange,
@@ -20,8 +20,10 @@ function FileUpload({
   label = "Drag and drop or click to browse",
   validateFile,
   validateErrorMessage = "Invalid file format.",
+  acceptsMultiple = false,
 }) {
   const [selectedFile, setSelectedFile] = useState(null);
+  const [selectedFiles, setSelectedFiles] = useState([]);
   const [isDragging, setIsDragging] = useState(false);
   const [fileProgress, setFileProgress] = useState(0);
   const [isSimulating, setIsSimulating] = useState(false);
@@ -31,14 +33,21 @@ function FileUpload({
   const dispatch = useDispatch();
 
   useEffect(() => {
-    dispatch(toggleState());
-  }, [isSimulating]);
+    dispatch(setDisabled(isSimulating));
+    return () => {
+      dispatch(setDisabled(false));
+    };
+  }, [dispatch, isSimulating]);
 
-  function simulateProgress(file) {
-    setSelectedFile(file);
+  function simulateProgress(fileOrFiles) {
+    if (acceptsMultiple) {
+      setSelectedFiles(fileOrFiles);
+    } else {
+      setSelectedFile(fileOrFiles);
+    }
     setIsSimulating(true);
     setFileProgress(0);
-    onFileChange(file);
+    onFileChange(fileOrFiles);
     onReadyChange?.(false);
 
     const duration = 1350;
@@ -81,9 +90,46 @@ function FileUpload({
     simulateProgress(file);
   }
 
+  async function processFiles(fileList) {
+    setValidationError(null);
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    if (!acceptsMultiple) {
+      await processFile(files[0]);
+      return;
+    }
+
+    for (const file of files) {
+      if (file.size / (1024 * 1024) > maxSizeMB) {
+        setValidationError(
+          `${file.name}: File exceeds maximum allowed size (${maxSizeMB} MB).`,
+        );
+        if (inputRef.current) inputRef.current.value = "";
+        return;
+      }
+
+      if (validateFile) {
+        try {
+          const isValid = await validateFile(file);
+          if (!isValid) {
+            setValidationError(`${file.name}: ${validateErrorMessage}`);
+            if (inputRef.current) inputRef.current.value = "";
+            return;
+          }
+        } catch (err) {
+          setValidationError(err?.message ?? validateErrorMessage);
+          if (inputRef.current) inputRef.current.value = "";
+          return;
+        }
+      }
+    }
+
+    simulateProgress(files);
+  }
+
   async function handleInputChange(event) {
-    const file = event.target.files?.[0] ?? null;
-    if (file) await processFile(file);
+    await processFiles(event.target.files);
   }
 
   function handleDragOver(event) {
@@ -99,8 +145,7 @@ function FileUpload({
     event.preventDefault();
     setIsDragging(false);
     if (disabled) return;
-    const file = event.dataTransfer.files?.[0] ?? null;
-    if (file) await processFile(file);
+    await processFiles(event.dataTransfer.files);
   }
 
   function handleZoneClick() {
@@ -139,6 +184,7 @@ function FileUpload({
         ref={inputRef}
         type="file"
         accept={accept}
+        multiple={acceptsMultiple}
         style={{ display: "none" }}
         onChange={handleInputChange}
         disabled={disabled}
@@ -215,7 +261,28 @@ function FileUpload({
           </Box>
         )}
 
-        {!isSimulating && selectedFile && (
+        {!isSimulating && acceptsMultiple && selectedFiles.length > 0 && (
+          <Box
+            mt={1}
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 0.25,
+            }}
+          >
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              fontWeight={700}
+            >
+              Selected {selectedFiles.length} file(s):{" "}
+              {selectedFiles.map((f) => f.name).join(", ")}
+            </Typography>
+          </Box>
+        )}
+
+        {!isSimulating && !acceptsMultiple && selectedFile && (
           <Box
             mt={1}
             sx={{
@@ -267,6 +334,7 @@ FileUpload.propTypes = {
   label: PropTypes.string,
   validateFile: PropTypes.func,
   validateErrorMessage: PropTypes.string,
+  acceptsMultiple: PropTypes.bool,
 };
 
 export default React.memo(FileUpload);
