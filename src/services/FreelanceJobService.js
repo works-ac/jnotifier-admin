@@ -6,9 +6,11 @@ export async function createFreelanceJob(payload) {
   return await ApplicationApi.post(FREELANCE_JOBS_BASE_URL + "add", payload);
 }
 
-export async function bulkCreateFreelanceJobs(freelanceJobs) {
-  return await ApplicationApi.post(FREELANCE_JOBS_BASE_URL + "bulk", {
-    freelanceJobs,
+export async function bulkCreateFreelanceJobs(formData) {
+  return await ApplicationApi.post(FREELANCE_JOBS_BASE_URL + "bulk", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
   });
 }
 
@@ -24,6 +26,10 @@ export async function parseBulkFreelanceExcel(file) {
       },
     },
   );
+}
+
+export async function getBulkFreelanceConfig() {
+  return await ApplicationApi.get(FREELANCE_JOBS_BASE_URL + "bulk/config");
 }
 
 export async function downloadBulkFreelanceTemplate() {

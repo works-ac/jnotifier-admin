@@ -14,10 +14,14 @@ import MediaPage from "../pages/MediaPage";
 import DashboardPage from "../pages/DashboardPage";
 import CheckPermissionStatus from "../components/core/CheckPermissionStatus";
 import JobCategoryMasterPage from "../pages/JobCategoryMasterPage";
+import ServiceMasterPage from "../pages/ServiceMasterPage";
+import StateMasterPage from "../pages/StateMasterPage";
 import UserMgmtPage from "../pages/sa/UserMgmtPage";
+import FeedbackMgmtPage from "../pages/sa/FeedbackMgmtPage";
 import UtilitiesPage from "../pages/admin/UtilitiesPage";
 import HelpCentrePage from "../pages/HelpCentrePage";
 import SettingsPage from "../pages/SettingsPage";
+import TemplatesPage from "../pages/TemplatesPage";
 import ErrorPage from "../pages/core/ErrorPage";
 import TermsPage from "../pages/TermsPage";
 import PrivacyPolicyPage from "../pages/PrivacyPolicyPage";
@@ -102,6 +106,16 @@ const AppRoutes = createBrowserRouter([
         ),
       },
       {
+        path: "/sa/feedback-management",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus allowedRoles={["ROLE_SUPERADMIN"]}>
+              <FeedbackMgmtPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
         path: "recover/account",
         element: <RecoverAccountPage />,
       },
@@ -158,6 +172,18 @@ const AppRoutes = createBrowserRouter([
         ),
       },
       {
+        path: "settings/templates",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus
+              allowedRoles={["ROLE_ADMIN", "ROLE_SUPERADMIN"]}
+            >
+              <TemplatesPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
         path: "dashboard",
         element: (
           <CheckAuthStatus>
@@ -173,6 +199,26 @@ const AppRoutes = createBrowserRouter([
           <CheckAuthStatus>
             <CheckPermissionStatus allowedRoles={["ROLE_SUPERADMIN"]}>
               <JobCategoryMasterPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
+        path: "masters/services",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus allowedRoles={["ROLE_SUPERADMIN"]}>
+              <ServiceMasterPage />
+            </CheckPermissionStatus>
+          </CheckAuthStatus>
+        ),
+      },
+      {
+        path: "masters/states",
+        element: (
+          <CheckAuthStatus>
+            <CheckPermissionStatus allowedRoles={["ROLE_SUPERADMIN"]}>
+              <StateMasterPage />
             </CheckPermissionStatus>
           </CheckAuthStatus>
         ),

@@ -77,7 +77,7 @@ function FreelanceJobsPage() {
             Icon={LaptopMac}
             color={theme.palette.primary.main}
             iconColor={theme.palette.warning.main}
-            text="Freelance Jobs"
+            text="Private and Freelance Jobs"
           />
 
           <Divider />
@@ -98,7 +98,7 @@ function FreelanceJobsPage() {
               startIcon={<CloudUpload fontSize="small" />}
               onClick={() => setBulkModalOpen(true)}
             >
-              Bulk Freelance Job Creation
+              Bulk Job Creation
             </Button>
 
             <Button
@@ -107,7 +107,7 @@ function FreelanceJobsPage() {
               color="success"
               onClick={handleAddDialogToggle}
             >
-              Add Freelance Job
+              Add Job
             </Button>
           </Box>
 

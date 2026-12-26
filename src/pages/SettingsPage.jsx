@@ -2,6 +2,7 @@ import {
   Build,
   ChevronRight,
   Close,
+  Description,
   HelpCenter,
   ManageAccounts,
   Search,
@@ -50,6 +51,25 @@ const SETTINGS_CARDS = [
     colorKey: "info",
     roles: ["ROLE_ADMIN", "ROLE_SUPERADMIN"],
     keywords: ["help", "center", "centre", "support", "video", "guide", "faq"],
+  },
+  {
+    id: "templates",
+    title: "Templates",
+    description:
+      "Download bulk job and freelance job creation Excel templates.",
+    href: "/settings/templates",
+    Icon: Description,
+    colorKey: "warning",
+    roles: ["ROLE_ADMIN", "ROLE_SUPERADMIN"],
+    keywords: [
+      "templates",
+      "excel",
+      "bulk",
+      "download",
+      "freelance",
+      "v2",
+      "xlsx",
+    ],
   },
   {
     id: "account",

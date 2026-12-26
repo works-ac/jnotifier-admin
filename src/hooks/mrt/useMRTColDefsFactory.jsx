@@ -1,4 +1,5 @@
 import {
+  Campaign,
   CloudUpload,
   DateRangeTwoTone,
   Edit,
@@ -34,6 +35,7 @@ export default function useMRTColDefsFactory() {
   const [showViewDialog, setShowViewDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showUploadFilesDialog, setShowUploadFilesDialog] = useState(false);
+  const [showUploadUpdatesDialog, setShowUploadUpdatesDialog] = useState(false);
   const [jobDetails, setJobDetails] = useState(null);
   const { isLoading } = useViews("/jobs");
 
@@ -91,6 +93,11 @@ export default function useMRTColDefsFactory() {
     },
     [isEditLocked],
   );
+
+  const handleUploadUpdatesBtn = useCallback(async function (rowData) {
+    setJobDetails(rowData);
+    setShowUploadUpdatesDialog(true);
+  }, []);
 
   const handleUploadFilesBtn = useCallback(async function (rowData) {
     if (!rowData) return;
@@ -255,6 +262,16 @@ export default function useMRTColDefsFactory() {
                 </IconButton>
               </Tooltip>
 
+              <Tooltip title="Upload Job Updates (Markdown)" arrow>
+                <IconButton
+                  color="secondary"
+                  onClick={() => handleUploadUpdatesBtn(row?.original)}
+                  disabled={isLoading}
+                >
+                  <Campaign fontSize="small" />
+                </IconButton>
+              </Tooltip>
+
               <Tooltip
                 title={
                   isLocked
@@ -333,6 +350,8 @@ export default function useMRTColDefsFactory() {
     showViewDialog,
     showEditDialog,
     showUploadFilesDialog,
+    showUploadUpdatesDialog,
+    setShowUploadUpdatesDialog,
     jobDetails,
   };
 }

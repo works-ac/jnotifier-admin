@@ -32,7 +32,7 @@ const Footer = ({ onNavigate }) => {
         fontFamily: "'Inter', 'Roboto', Arial, sans-serif",
       }}
     >
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 0.5 }} alignItems="center">
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={{ xs: 1, sm: 0.5 }} sx={{ alignItems: "center" }}>
         <Typography
           variant="caption"
           color="text.secondary"
@@ -42,7 +42,7 @@ const Footer = ({ onNavigate }) => {
           <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}> ||</Box>
         </Typography>
 
-        <Stack direction="row" spacing={0.5} alignItems="center">
+        <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
           <Typography
             variant="caption"
             color="text.secondary"

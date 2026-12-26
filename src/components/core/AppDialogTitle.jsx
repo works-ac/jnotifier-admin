@@ -49,7 +49,11 @@ function AppDialogTitle({ title, onClose, Icon, bgColor = "primary.main" }) {
         }}
       >
         {!!Icon && Icon}
-        <Typography variant="h6" sx={{ fontWeight: 700, fontFamily: "Roboto" }}>
+        <Typography
+          variant="h6"
+          component="span"
+          sx={{ fontWeight: 700, fontFamily: "Roboto" }}
+        >
           {title}
         </Typography>
       </DialogTitle>
